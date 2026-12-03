@@ -68,3 +68,16 @@ Todos os caminhos de CSS, JS, imagens, vídeos e páginas internas foram convert
 - Removida da Home a seção "Experiência — Do projeto à pele".
 - Removido junto o card "Processo criativo — História vira composição".
 - Restante da V3.5 preservado.
+
+
+## V3.3.3
+- Localizações de Ourolândia e Umburanas sempre disponíveis via Google Maps.
+- Portfólio pausa durante toque ou clique mantido sobre as fotos e retoma ao soltar, sem salto.
+- Mantidos loop, ordem aleatória, rolagem vertical e preferência por movimento reduzido.
+- Alterações apenas no site estático. Sem SQL, publicação ou push nesta entrega.
+
+Validação V3.3.3: 26 verificações locais de pausa/retomada, cancelamento, múltiplos toques, loop, movimento reduzido e mapas. Conferência visual em navegador desktop. Sem teste em aparelho Android físico.
+
+Artes promocionais no PC: corrigido arraste iniciado sobre as imagens, com limiar para diferenciar clique e arraste; rodinha do mouse navega lateralmente e libera a página nas extremidades. Barra horizontal discreta apenas para ponteiro preciso. Gestos nativos de toque mantidos.
+
+Validação adicional das artes: 19 verificações de arraste, clique simples, toque nativo, rodinha, limites, modificadores e cancelamento. Navegador desktop confirmou arraste sobre imagem, rodinha sem mover a página e ampliação por clique simples.

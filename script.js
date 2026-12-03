@@ -26,6 +26,25 @@ if(scroller){
   const cards=[...originals,...copies];
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let offset=0,cycle=0,last=0,activeAt=0;
+  const heldPointers=new Set();
+  const release=event=>{
+    heldPointers.delete(event.pointerId);
+    // Retoma da posição atual, sem acumular o tempo em que ficou parado.
+    last=0;
+  };
+  const releaseAll=()=>{heldPointers.clear();last=0};
+  scroller.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    heldPointers.add(event.pointerId);last=0;
+    try{scroller.setPointerCapture(event.pointerId)}catch{}
+  });
+  window.addEventListener('pointerup',release);
+  window.addEventListener('pointercancel',release);
+  scroller.addEventListener('lostpointercapture',release);
+  window.addEventListener('blur',releaseAll);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+  scroller.addEventListener('contextmenu',event=>event.preventDefault());
+  scroller.addEventListener('dragstart',event=>event.preventDefault());
   const measure=()=>{
     cycle=originals.length&&copies.length?copies[0].offsetLeft-originals[0].offsetLeft:0;
     if(cycle>0)offset%=cycle;
@@ -39,11 +58,11 @@ if(scroller){
   measure();setActive();window.addEventListener('resize',measure);
   const animate=now=>{
     const elapsed=last?Math.min(now-last,64):0;last=now;
-    if(!motion.matches&&cycle>0){offset=(offset+elapsed*.065)%cycle;track.style.transform=`translate3d(${-offset}px,0,0)`}
+    if(!motion.matches&&!heldPointers.size&&cycle>0){offset=(offset+elapsed*.065)%cycle;track.style.transform=`translate3d(${-offset}px,0,0)`}
     if(now-activeAt>=150){activeAt=now;setActive()}
     requestAnimationFrame(animate);
   };
-  // O movimento independe de toque, foco, hover e visibilidade da seção.
+  // Pausa somente durante a pressão sobre o portfólio; ao soltar, continua o loop.
   requestAnimationFrame(animate);
 }
 

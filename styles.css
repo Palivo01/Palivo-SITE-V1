@@ -321,3 +321,8 @@ html,body{max-width:100%;overflow-x:clip}.portfolio-stage{width:100%;max-width:1
 .portfolio-track{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(240px,28vw,390px);gap:14px;width:max-content;will-change:transform}
 .portfolio-track img{-webkit-user-drag:none}
 @media(prefers-reduced-motion:reduce){.portfolio-scroller{overflow-x:auto;touch-action:pan-x pan-y}.portfolio-track{will-change:auto}}
+
+/* V3.3.3: segurar pausa o portfólio; rolagem vertical da página preservada. */
+.portfolio-scroller{cursor:grab}
+.portfolio-scroller:active{cursor:grabbing}
+.portfolio-track img{-webkit-touch-callout:none}

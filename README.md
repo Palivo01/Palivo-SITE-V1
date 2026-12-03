@@ -81,3 +81,10 @@ Validação V3.3.3: 26 verificações locais de pausa/retomada, cancelamento, m�
 Artes promocionais no PC: corrigido arraste iniciado sobre as imagens, com limiar para diferenciar clique e arraste; rodinha do mouse navega lateralmente e libera a página nas extremidades. Barra horizontal discreta apenas para ponteiro preciso. Gestos nativos de toque mantidos.
 
 Validação adicional das artes: 19 verificações de arraste, clique simples, toque nativo, rodinha, limites, modificadores e cancelamento. Navegador desktop confirmou arraste sobre imagem, rodinha sem mover a página e ampliação por clique simples.
+
+
+## V3.3.4
+Portfólio inicial agora aceita arraste horizontal nos dois sentidos por toque ou mouse, além de manter pausa ao segurar e retomada automática a partir da posição escolhida. O loop funciona também ao arrastar para trás antes do primeiro item. Rolagem vertical da página e zoom por pinça preservados. Gesto horizontal do trackpad, Shift + rodinha e teclas esquerda/direita também navegam. Movimento reduzido mantém apenas navegação manual.
+Localizações e melhorias anteriores das artes promocionais preservadas. Não precisa de SQL; entrega em ZIP sem publicação.
+
+Validação V3.3.4: 53 verificações de lógica, gestos e mapas em DOM simulado. Prévia em navegador desktop confirmou arraste nos dois sentidos, pausa e retomada. Toque testado por eventos simulados, sem aparelho físico.

@@ -22,22 +22,44 @@ if(scroller){
     copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     track.appendChild(copy);return copy;
   });
-  scroller.appendChild(track);scroller.removeAttribute('tabindex');
+  scroller.appendChild(track);
   const cards=[...originals,...copies];
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let offset=0,cycle=0,last=0,activeAt=0;
-  const heldPointers=new Set();
+  const heldPointers=new Map();
+  let gesture=null;
+  const paint=()=>{track.style.transform=`translate3d(${-offset}px,0,0)`};
+  const shift=distance=>{
+    if(cycle<=0)return;
+    // O módulo positivo mantém as duas direções no mesmo loop, sem área vazia.
+    offset=((offset+distance)%cycle+cycle)%cycle;paint();last=0;
+  };
   const release=event=>{
-    heldPointers.delete(event.pointerId);
-    // Retoma da posição atual, sem acumular o tempo em que ficou parado.
+    if(!heldPointers.delete(event.pointerId))return;
+    gesture=null;
+    if(heldPointers.size===1){const [id,p]=heldPointers.entries().next().value;gesture={id,startX:p.x,startY:p.y,lastX:p.x,axis:null}}
     last=0;
   };
-  const releaseAll=()=>{heldPointers.clear();last=0};
+  const releaseAll=()=>{heldPointers.clear();gesture=null;last=0};
   scroller.addEventListener('pointerdown',event=>{
     if(event.pointerType==='mouse'&&event.button!==0)return;
-    heldPointers.add(event.pointerId);last=0;
+    heldPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});last=0;
+    gesture=heldPointers.size===1?{id:event.pointerId,startX:event.clientX,startY:event.clientY,lastX:event.clientX,axis:null}:null;
     try{scroller.setPointerCapture(event.pointerId)}catch{}
   });
+  window.addEventListener('pointermove',event=>{
+    if(!heldPointers.has(event.pointerId))return;
+    heldPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(event.pointerType==='mouse'&&event.buttons===0){release(event);return}
+    if(!gesture||gesture.id!==event.pointerId||heldPointers.size!==1)return;
+    const dx=event.clientX-gesture.startX,dy=event.clientY-gesture.startY;
+    if(!gesture.axis){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+      gesture.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    }
+    if(gesture.axis!=='x')return;
+    event.preventDefault();shift(gesture.lastX-event.clientX);gesture.lastX=event.clientX;
+  },{passive:false});
   window.addEventListener('pointerup',release);
   window.addEventListener('pointercancel',release);
   scroller.addEventListener('lostpointercapture',release);
@@ -45,9 +67,19 @@ if(scroller){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
   scroller.addEventListener('contextmenu',event=>event.preventDefault());
   scroller.addEventListener('dragstart',event=>event.preventDefault());
+  scroller.addEventListener('wheel',event=>{
+    if(event.ctrlKey)return;
+    const distance=event.shiftKey?event.deltaY:Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:0;
+    if(!distance||cycle<=0)return;
+    event.preventDefault();shift(distance*(event.deltaMode===1?16:event.deltaMode===2?scroller.clientWidth:1));
+  },{passive:false});
+  scroller.addEventListener('keydown',event=>{
+    if(event.target!==scroller||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();shift((event.key==='ArrowRight'?1:-1)*(originals[0]?.offsetWidth||scroller.clientWidth*.8));
+  });
   const measure=()=>{
     cycle=originals.length&&copies.length?copies[0].offsetLeft-originals[0].offsetLeft:0;
-    if(cycle>0)offset%=cycle;
+    if(cycle>0){offset=((offset%cycle)+cycle)%cycle;paint()}
   };
   const setActive=()=>{
     const center=scroller.getBoundingClientRect().left+scroller.clientWidth/2;
@@ -58,11 +90,11 @@ if(scroller){
   measure();setActive();window.addEventListener('resize',measure);
   const animate=now=>{
     const elapsed=last?Math.min(now-last,64):0;last=now;
-    if(!motion.matches&&!heldPointers.size&&cycle>0){offset=(offset+elapsed*.065)%cycle;track.style.transform=`translate3d(${-offset}px,0,0)`}
+    if(!motion.matches&&!heldPointers.size&&cycle>0){offset=(offset+elapsed*.065)%cycle;paint()}
     if(now-activeAt>=150){activeAt=now;setActive()}
     requestAnimationFrame(animate);
   };
-  // Pausa somente durante a pressão sobre o portfólio; ao soltar, continua o loop.
+  // Segurar pausa, arrastar escolhe o trabalho e soltar retoma dali, sem salto.
   requestAnimationFrame(animate);
 }
 

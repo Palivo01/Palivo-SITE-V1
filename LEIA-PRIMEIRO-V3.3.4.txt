@@ -1,0 +1,18 @@
+PALIVO TATTOO STUDIO V3.3.4
+
+Atualização do site institucional palivotattoo.com.br.
+Envie o conteúdo do ZIP ao repositório Palivo-SITE-V1, substituindo os arquivos e preservando a estrutura das pastas.
+Não envie ao repositório controle-palivo-tattoo.
+
+Alterados: index.html, script.js, styles.css, artes/index.html, artes/assets/js/script.js e artes/assets/css/integracao.css.
+- Ourolândia e Umburanas: Ver localização abre o Google Maps mesmo sem novas datas de agenda.
+- Portfólio: mantém o movimento automático em loop. Segure para pausar; arraste para a esquerda ou para a direita para escolher um trabalho. Ao soltar, o automático retoma da posição escolhida. Funciona no toque e com o botão esquerdo do mouse.
+- Também aceita gesto horizontal do trackpad, Shift + rodinha e as teclas esquerda/direita ao focar o portfólio.
+- Movimento reduzido: automático desligado, navegação manual disponível.
+- Artes promocionais no PC: arraste pelas imagens ou use a rodinha para navegar lateralmente. Barra horizontal discreta disponível. Clique simples amplia; arrastar não abre a imagem. Nas extremidades, a rodinha volta a mover a página.
+- Artes no celular: navegação por toque nativo preservada.
+- A rolagem vertical da página continua disponível.
+- Mantida a preferência do aparelho por movimento reduzido.
+
+Não precisa de SQL ou atualização no Supabase.
+Esta entrega não publicou alterações nem fez commit/push no GitHub.
